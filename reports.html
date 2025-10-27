@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CEFI Inventory System</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap">
+  <style>
+    body { font-family: 'Roboto', Arial, sans-serif; background: #f4f6fb; margin: 0; color: #2d3e50; }
+    .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 220px; background: #fff; border-right: 1px solid #e0e0e0; padding-top: 16px; z-index: 10; height: 100vh; transition: transform 0.3s; }
+    .sidebar.hidden { transform: translateX(-220px); }
+    .sidebar .logo { display: flex; align-items: center; gap: 12px; padding: 0 24px 24px 24px; }
+    .sidebar .logo img { width: 40px; height: 40px; }
+    .sidebar nav { display: flex; flex-direction: column; gap: 8px; padding: 0 24px; }
+    .sidebar nav a { display: flex; align-items: center; gap: 10px; padding: 10px 0; color: #2d3e50; text-decoration: none; font-size: 1rem; border-radius: 4px; transition: background 0.2s; }
+    .sidebar nav a.active, .sidebar nav a:hover { background: #e3f2fd; color: #1976d2; }
+    .main { margin-left: 220px; min-height: 100vh; transition: margin-left 0.3s; }
+    .main.expanded { margin-left: 0; }
+    .topbar { background: #004d00; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 60px; }
+    .toggle-btn { background: transparent; color: #fff; border: none; font-size: 22px; cursor: pointer; transition: opacity 0.2s; }
+    .toggle-btn:hover { opacity: 0.7; }
+    .topbar .user-info { display: flex; align-items: center; gap: 16px; }
+    .topbar .logout-btn { background: #fff; color: #004d00; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+    .topbar .logout-btn:hover { background: #e0e0e0; }
+    .content { padding: 32px; }
+    .records-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; margin-top: 24px; table-layout: fixed; }
+    .records-table th, .records-table td { padding: 12px 10px; border-bottom: 1px solid #e0e0e0; text-align: left; font-size: 0.95rem; vertical-align: top; word-wrap: break-word; white-space: normal; }
+    .records-table th { background: #f0f4f8; font-weight: 500; }
+
+    /* Dark Green Buttons */
+    .add-btn, .submit-btn, .delete-btn {
+      background: #006400; /* dark green */
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .add-btn { padding: 10px 20px; margin-bottom: 20px; }
+    .submit-btn { padding: 10px 20px; }
+    .delete-btn { padding: 6px 12px; font-size: 0.9rem; }
+
+    .add-btn:hover, .submit-btn:hover, .delete-btn:hover {
+      background: #004d00; /* darker green on hover */
+    }
+
+    /* Modal */
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+    .modal-content { background: #fff; margin: 5% auto; padding: 20px; border-radius: 8px; width: 90%; max-width: 500px; }
+    .close { float: right; font-size: 24px; cursor: pointer; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; margin-bottom: 6px; font-weight: 500; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar" class="sidebar">
+    <div class="logo">
+      <img src="images/logoCEFI.jpg" alt="CEFI Logo">
+      <span style="font-weight:700; font-size:1.1rem; color:#17643b;">CEFI Inventory System</span>
+    </div>
+    <nav>
+      <a href="inventory.html">&#128203; Inventory</a>
+      <a href="dashboard.html">&#128200; Dashboard</a>
+      <a href="borrower.html">&#128221; Borrower Records</a>
+      <a href="reports.html" class="active">&#128202; Records</a>
+      <a href="settings.html">&#9881; Settings</a>
+    </nav>
+  </div>
+  <div id="main" class="main">
+    <div class="topbar">
+      <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+      <div class="user-info">
+        Welcome, Admin
+        <button class="logout-btn" onclick="window.location.href='login.html'">➜]</button>
+      </div>
+    </div>
+    <div class="content">
+      <button class="add-btn" id="openModal">+ Add Record</button>
+
+      <!-- Records Table -->
+      <table class="records-table">
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Student ID</th>
+            <th>Course/Section</th>
+            <th>Item</th>
+            <th>Type</th>
+            <th>Remarks</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="recordTableBody">
+          <!-- Records appear here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal Form -->
+  <div id="recordModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <h3>Add Record</h3>
+      <form id="recordForm">
+        <div class="form-group">
+          <label for="studentName">Student Name</label>
+          <input type="text" id="studentName" required>
+        </div>
+        <div class="form-group">
+          <label for="studentId">Student ID</label>
+          <input type="text" id="studentId" required>
+        </div>
+        <div class="form-group">
+          <label for="course">Course/Section</label>
+          <input type="text" id="course" required>
+        </div>
+        <div class="form-group">
+          <label for="itemName">Item Name</label>
+          <input type="text" id="itemName" required>
+        </div>
+        <div class="form-group">
+          <label for="recordType">Type</label>
+          <select id="recordType" required>
+            <option value="">Select Type</option>
+            <option value="Damaged">Damaged</option>
+            <option value="Missing">Missing</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="remarks">Remarks</label>
+          <textarea id="remarks" rows="3"></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('recordForm');
+    const tableBody = document.getElementById('recordTableBody');
+    const modal = document.getElementById('recordModal');
+    const openModalBtn = document.getElementById('openModal');
+    const closeModalBtn = document.getElementById('closeModal');
+
+    function loadRecords() {
+      const records = JSON.parse(localStorage.getItem('records')) || [];
+      tableBody.innerHTML = '';
+      records.forEach((rec, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${rec.studentName}</td>
+          <td>${rec.studentId}</td>
+          <td>${rec.course}</td>
+          <td>${rec.itemName}</td>
+          <td>${rec.type}</td>
+          <td>${rec.remarks}</td>
+          <td>${rec.date}</td>
+          <td><button class="delete-btn" onclick="deleteRecord(${index})">Delete</button></td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const studentName = document.getElementById('studentName').value.trim();
+      const studentId = document.getElementById('studentId').value.trim();
+      const course = document.getElementById('course').value.trim();
+      const itemName = document.getElementById('itemName').value.trim();
+      const type = document.getElementById('recordType').value;
+      const remarks = document.getElementById('remarks').value.trim();
+      const date = new Date().toLocaleString();
+
+      if (!studentName || !studentId || !course || !itemName || !type) return;
+
+      const records = JSON.parse(localStorage.getItem('records')) || [];
+      records.push({ studentName, studentId, course, itemName, type, remarks, date });
+      localStorage.setItem('records', JSON.stringify(records));
+      form.reset();
+      modal.style.display = 'none';
+      loadRecords();
+    });
+
+    function deleteRecord(index) {
+      const records = JSON.parse(localStorage.getItem('records')) || [];
+      records.splice(index, 1);
+      localStorage.setItem('records', JSON.stringify(records));
+      loadRecords();
+    }
+
+    openModalBtn.onclick = () => modal.style.display = 'block';
+    closeModalBtn.onclick = () => modal.style.display = 'none';
+    window.onclick = (e) => { if (e.target == modal) modal.style.display = 'none'; }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('hidden');
+      document.getElementById('main').classList.toggle('expanded');
+    }
+
+    window.onload = loadRecords;
+  </script>
+</body>
+</html>

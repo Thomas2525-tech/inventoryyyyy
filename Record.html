@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports - CEFI Inventory System</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap">
+  <style>
+    body { font-family: 'Roboto', Arial, sans-serif; background: #f4f6fb; margin: 0; color: #2d3e50; }
+    .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 220px; background: #fff; border-right: 1px solid #e0e0e0; padding-top: 16px; z-index: 10; height: 100vh; }
+    .sidebar .logo { display: flex; align-items: center; gap: 12px; padding: 0 24px 24px 24px; }
+    .sidebar .logo img { width: 40px; height: 40px; }
+    .sidebar nav { display: flex; flex-direction: column; gap: 8px; padding: 0 24px; }
+    .sidebar nav a { display: flex; align-items: center; gap: 10px; padding: 10px 0; color: #2d3e50; text-decoration: none; font-size: 1rem; border-radius: 4px; transition: background 0.2s; }
+    .sidebar nav a.active, .sidebar nav a:hover { background: #e3f2fd; color: #1976d2; }
+    .main { margin-left: 220px; min-height: 100vh; }
+    .topbar { background: #004d00; color: #fff; display: flex; align-items: center; justify-content: flex-end; padding: 0 32px; height: 60px; }
+    .topbar .user-info { display: flex; align-items: center; gap: 16px; }
+    .topbar .logout-btn { background: #fff; color: #004d00; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+    .topbar .logout-btn:hover { background: #e0e0e0; }
+    .content { padding: 32px; }
+    h2 { margin-bottom: 20px; color:#17643b; }
+    table { width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-collapse: collapse; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #e0e0e0; text-align: left; }
+    th { background: #f0f4f8; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logoCEFI.jpg" alt="CEFI Logo">
+      <span style="font-weight:700; font-size:1.1rem; color:#17643b;">CEFI Inventory System</span>
+    </div>
+    <nav>
+      <a href="borrowerecords.html">&#128200; Borrower Records</a>
+      <a href="dashboard_user.html">&#128203; Dashboard</a>
+      <a href="Record.html" class="active">&#128202; Settings</a>
+    </nav>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="user-info">
+        Welcome, User
+        <button class="logout-btn" onclick="logout()">➜]</button>
+      </div>
+    </div>
+   
+      <div class="content">
+        <h2>Records</h2>
+        <form id="recordForm" style="background:#fff; padding:16px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.08); margin-bottom:16px; display:grid; grid-template-columns: repeat(4, minmax(180px,1fr)); gap:12px; align-items:end;">
+          <div>
+            <label for="studentName">Student Name</label>
+            <input id="studentName" type="text" placeholder="e.g. Juan Dela Cruz" style="width:100%; padding:8px; border:1px solid #cfd8dc; border-radius:4px;" required>
+          </div>
+          <div>
+            <label for="studentId">Student ID</label>
+            <input id="studentId" type="text" placeholder="e.g. S-0001" style="width:100%; padding:8px; border:1px solid #cfd8dc; border-radius:4px;" required>
+          </div>
+          <div>
+            <label for="course">Course</label>
+            <input id="course" type="text" placeholder="e.g. BSIT" style="width:100%; padding:8px; border:1px solid #cfd8dc; border-radius:4px;">
+          </div>
+          <div>
+            <label for="itemName">Item Name</label>
+            <input id="itemName" type="text" placeholder="e.g. Projector" style="width:100%; padding:8px; border:1px solid #cfd8dc; border-radius:4px;" required>
+          </div>
+          <div>
+            <label for="type">Type</label>
+            <select id="type" style="width:100%; padding:8px; border:1px solid #cfd8dc; border-radius:4px;">
+              <option value="Consumable">Consumable</option>
+              <option value="Non-Consumable">Non-Consumable</option>
+            </select>
+          </div>
+          <div>
+            <label for="remarks">Remarks</label>
+            <input id="remarks" type="text" placeholder="e.g. Initial test" style="width:100%; padding:8px; border:1px solid #cfd8dc; border-radius:4px;">
+          </div>
+          <div>
+            <label for="date">Date</label>
+            <input id="date" type="date" style="width:100%; padding:8px; border:1px solid #cfd8dc; border-radius:4px;">
+          </div>
+          <div>
+            <button type="submit" class="logout-btn" style="width:100%;">Add Record</button>
+          </div>
+        </form>
+
+        <table id="recordsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student Name</th>
+              <th>Student ID</th>
+              <th>Course</th>
+              <th>Item Name</th>
+              <th>Type</th>
+              <th>Remarks</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function logout() {
+      localStorage.removeItem("isLoggedIn");
+      window.location.href = "login.html";
+    }
+
+    const API_BASE = '';
+
+    async function apiGet(path) {
+      const res = await fetch(`${API_BASE}${path}`);
+      if (!res.ok) throw new Error(`GET ${path} failed: ${res.status}`);
+      return res.json();
+    }
+
+    async function apiPost(path, body) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`POST ${path} failed: ${res.status}`);
+      return res.json();
+    }
+
+    function formatDateInput(value) {
+      if (!value) return new Date().toISOString().slice(0,10);
+      return value;
+    }
+
+    function renderRows(records) {
+      const tbody = document.querySelector('#recordsTable tbody');
+      tbody.innerHTML = '';
+      records.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.id ?? ''}</td>
+          <td>${r.studentName ?? ''}</td>
+          <td>${r.studentId ?? ''}</td>
+          <td>${r.course ?? ''}</td>
+          <td>${r.itemName ?? ''}</td>
+          <td>${r.type ?? ''}</td>
+          <td>${r.remarks ?? ''}</td>
+          <td>${r.date ? r.date.toString().slice(0,10) : ''}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadRecords() {
+      try {
+        const data = await apiGet('/api/records');
+        renderRows(data);
+      } catch (e) {
+        console.error(e);
+        alert('Failed to load records. Is the server running at http://127.0.0.1:5000?');
+      }
+    }
+
+    document.getElementById('recordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        studentName: document.getElementById('studentName').value.trim(),
+        studentId: document.getElementById('studentId').value.trim(),
+        course: document.getElementById('course').value.trim(),
+        itemName: document.getElementById('itemName').value.trim(),
+        type: document.getElementById('type').value,
+        remarks: document.getElementById('remarks').value.trim(),
+        date: formatDateInput(document.getElementById('date').value)
+      };
+
+      if (!payload.studentName || !payload.studentId || !payload.itemName) {
+        alert('Student Name, Student ID, and Item Name are required.');
+        return;
+      }
+
+      try {
+        await apiPost('/api/records', payload);
+        e.target.reset();
+        await loadRecords();
+      } catch (e) {
+        console.error(e);
+        alert('Failed to add record. Check server logs.');
+      }
+    });
+
+    loadRecords();
+  </script>
+</body>
+</html>

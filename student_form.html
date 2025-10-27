@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Borrower Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #14532d;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .form-container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 900px;
+      box-shadow: 0px 5px 20px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    .form-container h2 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #14532d;
+    }
+    .view-record {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-weight: bold;
+    }
+    .view-record a {
+      text-decoration: none;
+      color: #14532d;
+      font-weight: bold;
+    }
+    .view-record a:hover {
+      text-decoration: underline;
+    }
+    .student-code-box {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .student-code {
+      background: #14532d;
+      color: #fff;
+      font-size: 22px;
+      font-weight: bold;
+      padding: 12px 25px;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+      letter-spacing: 2px;
+    }
+    .form-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    .form-row label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .form-row input, 
+    .form-row select {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 100%;
+    }
+    .item-group {
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      background: #f9f9f9;
+    }
+    .btn {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-add {
+      background: #1d8348;
+      color: #fff;
+    }
+    .btn-add:hover {
+      background: #14532d;
+    }
+    .btn-remove {
+      background: #c0392b;
+      color: #fff;
+    }
+    .btn-remove:hover {
+      background: #922b21;
+    }
+    .submit-btn {
+      margin-top: 20px;
+      width: 48%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background-color: #14532d;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .submit-btn:hover {
+      background-color: #0f3f20;
+    }
+    .back-btn {
+      margin-top: 20px;
+      width: 48%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background-color: #888;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .back-btn:hover {
+      background-color: #555;
+    }
+    .btn-container {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .notification {
+      display: none;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 6px;
+      background: #d1fae5;
+      color: #065f46;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <div class="view-record">
+      <a href="view_record.html">View Record</a>
+    </div>
+
+    <h2>Student Borrower Form</h2>
+
+    <div class="student-code-box">
+      <div id="studentCode" class="student-code">#0000</div>
+    </div>
+
+    <form id="borrowForm">
+      <div class="form-row">
+        <div style="flex:1;">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" name="fullName" placeholder="Enter Full Name" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div style="flex:1;">
+          <label for="course">Course</label>
+          <select id="course" name="course" required>
+            <option value="">Select Course</option>
+            <option value="NONE">NONE</option>
+            <option value="BS Nursing">BS Nursing</option>
+            <option value="BS Medical Technology">BS Medical Technology</option>
+            <option value="BS Radiologic Technology">BS Radiologic Technology</option>
+            <option value="BS Physical Therapy">BS Physical Therapy</option>
+            <option value="AB Mass Communication">AB Mass Communication</option>
+            <option value="AB Economics">AB Economics</option>
+            <option value="BS in Hospitality Management">BS in Hospitality Management</option>
+            <option value="BS Tourism Management">BS Tourism Management</option>
+            <option value="BS Accountancy">BS Accountancy</option>
+            <option value="BS Management Accounting">BS Management Accounting</option>
+            <option value="BS Business Administration Major in: Financial Management">
+              BS Business Administration Major in: Financial Management
+            </option>
+            <option value="BS Business Administration Major in: Marketing Management">
+              BS Business Administration Major in: Marketing Management
+            </option>
+            <option value="BS Business Administration Major in: Human Resource Management">
+              BS Business Administration Major in: Human Resource Management
+            </option>
+            <option value="BS Criminology">BS Criminology</option>
+            <option value="BS Information Systems">BS Information Systems</option>
+            <option value="BS Psychology">BS Psychology</option>
+            <option value="Bachelor of Secondary Education Major in: Mathematics">
+              Bachelor of Secondary Education Major in: Mathematics
+            </option>
+            <option value="Bachelor of Secondary Education Major in: Science">
+              Bachelor of Secondary Education Major in: Science
+            </option>
+            <option value="Bachelor of Secondary Education Major in: English">
+              Bachelor of Secondary Education Major in: English
+            </option>
+            <option value="Bachelor of Culture and Arts Education">Bachelor of Culture and Arts Education</option>
+            <option value="Bachelor of Elementary Education">Bachelor of Elementary Education</option>
+            <option value="Midwifery">Midwifery</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <label for="department">Department</label>
+          <select id="department" name="department" required>
+            <option value="">Select Department</option>
+            <option value="NONE">NONE</option>
+            <option value="College of Health Sciences">College of Health Sciences</option>
+            <option value="College of Criminology">College of Criminology</option>
+            <option value="College of Business and Management">College of Business and Management</option>
+            <option value="College of Liberal Arts, Sciences and Education">College of Liberal Arts, Sciences and Education</option>
+            <option value="College of Radiologic Technology">College of Radiologic Technology</option>
+            <option value="College of Medical Technology">College of Medical Technology</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div style="flex:1;">
+          <label for="educLevel">Educational Level</label>
+          <select id="educLevel" name="educLevel" required>
+            <option value="">Select Level</option>
+            <option value="Elementary">Elementary</option>
+            <option value="Junior High School">Junior High School</option>
+            <option value="Senior High School">Senior High School</option>
+            <option value="College">College</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="itemsContainer"></div>
+
+      <button type="button" class="btn btn-add" onclick="addItem()">+ Add Item</button>
+
+      <div class="btn-container">
+        <button type="submit" class="submit-btn">Submit</button>
+        <button type="button" class="back-btn" onclick="window.location.href='login.html'">Back to Login</button>
+      </div>
+    </form>
+
+    <div id="notif" class="notification">
+      ✅ Your borrowing request has been submitted successfully!
+    </div>
+  </div>
+
+  <script>
+    function generateStudentCode() {
+      return "#" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    window.onload = function() {
+      document.getElementById("studentCode").innerText = generateStudentCode();
+      addItem();
+    };
+
+    function addItem() {
+      const container = document.getElementById('itemsContainer');
+      const itemGroup = document.createElement('div');
+      itemGroup.classList.add('item-group');
+      itemGroup.innerHTML = `
+        <div class="form-row">
+          <div style="flex:2;">
+            <label>Item Name</label>
+            <input type="text" name="itemName[]" placeholder="Enter Item Name" required>
+          </div>
+          <div style="flex:1;">
+            <label>Quantity</label>
+            <input type="text" name="quantity[]" placeholder="e.g. 10 pcs, 1/2, 3 sets" required>
+          </div>
+          <div style="flex:1;">
+            <label>Category</label>
+            <select name="category[]" required>
+              <option value="">Select</option>
+              <option value="Consumable">Consumable</option>
+              <option value="Non-Consumable">Non-Consumable</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div style="flex:1;">
+            <label>Borrow Date</label>
+            <input type="date" name="borrowDate[]" required>
+          </div>
+          <div style="flex:1;">
+            <label>Return Date</label>
+            <input type="date" name="returnDate[]" required>
+          </div>
+          <div style="flex:1;">
+            <label>Approval (Teacher)</label>
+            <input type="text" name="approval[]" placeholder="Teacher's Name" required>
+          </div>
+        </div>
+        <button type="button" class="btn btn-remove" onclick="removeItem(this)">Remove</button>
+      `;
+      container.appendChild(itemGroup);
+    }
+
+    function removeItem(button) {
+      button.parentElement.remove();
+    }
+
+    document.getElementById("borrowForm").addEventListener("submit", function(e){
+      e.preventDefault();
+
+      const id = document.getElementById("studentCode").innerText;
+      const name = document.getElementById("fullName").value;
+      const course = document.getElementById("course").value;
+      const dept = document.getElementById("department").value;
+      const educLevel = document.getElementById("educLevel").value;
+
+      const items = [];
+      document.querySelectorAll(".item-group").forEach(group => {
+        const itemName = group.querySelector("input[name='itemName[]']").value;
+        const qty = group.querySelector("input[name='quantity[]']").value;
+        const category = group.querySelector("select[name='category[]']").value;
+        const borrowDate = group.querySelector("input[name='borrowDate[]']").value;
+        const returnDate = group.querySelector("input[name='returnDate[]']").value;
+        const approval = group.querySelector("input[name='approval[]']").value;
+
+        items.push({
+          id,
+          name,
+          course,
+          dept,
+          educLevel,
+          code: Math.floor(1000 + Math.random() * 9000),
+          item: itemName,
+          type: category,
+          qty,
+          borrowDate,
+          dueDate: returnDate,
+          approval,
+          status: "Currently Borrowed"
+        });
+      });
+
+      let borrowers = JSON.parse(localStorage.getItem("borrowers")) || [];
+      borrowers = borrowers.concat(items);
+      localStorage.setItem("borrowers", JSON.stringify(borrowers));
+
+      document.getElementById("notif").style.display = "block";
+
+      document.getElementById("borrowForm").reset();
+      document.getElementById("itemsContainer").innerHTML = "";
+      document.getElementById("studentCode").innerText = generateStudentCode();
+      addItem();
+    });
+  </script>
+</body>
+</html>

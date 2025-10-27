@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgot Password - CEFI Inventory System</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #14532d;
+    }
+    .forgot-container {
+      background-color: #fff;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0px 5px 20px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 350px;
+    }
+    .forgot-container img {
+      width: 80px;
+      margin-bottom: 15px;
+    }
+    .forgot-container h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .forgot-container p {
+      margin-bottom: 20px;
+      color: #555;
+      font-size: 14px;
+    }
+    .forgot-container input[type="email"] {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .forgot-container button {
+      width: 100%;
+      padding: 12px;
+      background-color: #14532d;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .forgot-container button:hover {
+      background-color: #0f3f20;
+    }
+    .back-link {
+      margin-top: 15px;
+      display: block;
+      font-size: 14px;
+      color: #14532d;
+      text-decoration: none;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    .message {
+      margin-top: 15px;
+      font-size: 14px;
+      display: none;
+    }
+    .success {
+      color: green;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="forgot-container">
+    <img src="images/logoCEFI.jpg" alt="CEFI Logo">
+    <h2>Forgot Password</h2>
+    <p>Enter your registered email address and we'll send you a reset link.</p>
+    <form id="forgotForm">
+      <input type="email" id="email" placeholder="Enter your email" required>
+      <button type="submit">Send Reset Link</button>
+    </form>
+    <p id="message" class="message"></p>
+    <a href="login.html" class="back-link">⬅ Back to Login</a>
+  </div>
+
+  <script>
+    document.getElementById("forgotForm").addEventListener("submit", function(e){
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const message = document.getElementById("message");
+
+      if (email === "") {
+        message.textContent = "❌ Please enter your email.";
+        message.className = "message error";
+        message.style.display = "block";
+      } else {
+        // Sample success message (replace with backend logic later)
+        message.textContent = "✅ A reset link has been sent to " + email;
+        message.className = "message success";
+        message.style.display = "block";
+
+        // Optionally clear input
+        document.getElementById("email").value = "";
+      }
+    });
+  </script>
+
+</body>
+</html>

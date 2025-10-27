@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory System</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap">
+  <style>
+    body {
+      font-family: 'Roboto', Arial, sans-serif;
+      background: #f4f6fb;
+      margin: 0;
+      color: #2d3e50;
+    }
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: 220px;
+      background: #fff;
+      border-right: 1px solid #e0e0e0;
+      padding-top: 16px;
+      z-index: 10;
+      height: 100vh;
+      transition: transform 0.3s ease;
+    }
+    .sidebar.hidden { transform: translateX(-100%); }
+    .sidebar .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 24px 24px 24px;
+    }
+    .sidebar .logo img { width: 40px; height: 40px; }
+    .sidebar nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 24px;
+    }
+    .sidebar nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      color: #2d3e50;
+      text-decoration: none;
+      font-size: 1rem;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+    .sidebar nav a.active, .sidebar nav a:hover {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+    .main {
+      margin-left: 220px;
+      min-height: 100vh;
+      transition: margin-left 0.3s ease;
+    }
+    .main.expanded { margin-left: 0; }
+    .topbar {
+      background: #004d00;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 60px;
+    }
+    .toggle-btn {
+      background: transparent;  /* transparent na */
+      color: #fff;             /* white icon */
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .toggle-btn:hover { opacity: 0.7; }
+    .topbar .user-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar .logout-btn {
+      background: #fff;
+      color: #004d00;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 4px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .topbar .logout-btn:hover { background: #e0e0e0; }
+    .content { padding: 32px; }
+    .inventory-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .inventory-controls {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .inventory-controls input,
+    .inventory-controls select {
+      padding: 8px;
+      border: 1px solid #cfd8dc;
+      border-radius: 4px;
+      font-size: 1rem;
+      min-width: 180px;
+    }
+    .add-btn {
+      background: #17643b;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .add-btn:hover { background: #1976d2; }
+    .inventory-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .inventory-table th, .inventory-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e0e0e0;
+      text-align: left;
+      font-size: 1rem;
+    }
+    .inventory-table th {
+      background: #f0f4f8;
+      font-weight: 500;
+    }
+    .status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #fff;
+    }
+    .status.in-stock { background: #43a047; }
+    .status.out-stock { background: #e53935; }
+    .form-popup {
+      display: none;
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      border-radius: 8px;
+      z-index: 1000;
+      width: 300px;
+    }
+    .form-popup input, .form-popup select {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 8px;
+      border: 1px solid #cfd8dc;
+      border-radius: 4px;
+    }
+    .form-popup button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .save-btn { background: #17643b; color: #fff; }
+    .cancel-btn { background: #e53935; color: #fff; margin-left: 8px; }
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      margin: 0 2px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      transition: background 0.2s;
+    }
+    .edit { background: #1976d2; color: #fff; }
+    .delete { background: #e53935; color: #fff; }
+    .action-btn:hover { opacity: 0.85; }
+    @media (max-width: 768px) {
+      .inventory-table th, .inventory-table td {
+        font-size: 0.85rem;
+        padding: 8px 6px;
+      }
+      .action-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="images/logoCEFI.jpg" alt="CEFI Logo">
+      <span style="font-weight:700; font-size:1.1rem; color:#17643b;">CEFI Inventory System</span>
+    </div>
+    <nav>
+      <a href="#" class="active">&#128203; Inventory</a>
+      <a href="dashboard.html">&#128200; Dashboard</a>
+      <a href="borrower.html">&#128200; Borrower Records</a>
+      <a href="reports.html">&#128202; Reports</a>
+      <a href="settings.html">&#9881; Settings</a>
+    </nav>
+  </div>
+
+  <div class="main" id="main">
+    <div class="topbar">
+      <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+      <div class="user-info">
+        <span>Welcome, Admin</span>
+        <button class="logout-btn" onclick="window.location.href='login.html'">➜]</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="inventory-header">
+        <h2>Inventory Management</h2>
+        <button class="add-btn" onclick="showForm()">+ Add New Item</button>
+      </div>
+
+      <div class="inventory-controls">
+        <input type="text" id="search" placeholder="Search items..." oninput="renderInventory()">
+        <select id="department-filter" onchange="renderInventory()">
+          <option value="">All Departments</option>
+          <option value="College of Health Sciences">College of Health Sciences</option>
+          <option value="College of Criminology">College of Criminology</option>
+          <option value="College of Business and Management">College of Business and Management</option>
+          <option value="College of Liberal Arts, Sciences and Education">College of Liberal Arts, Sciences and Education</option>
+          <option value="College of Radiologic Technology">College of Radiologic Technology</option>
+          <option value="College of Medical Technology">College of Medical Technology</option>
+        </select>
+        <select id="educ-filter" onchange="renderInventory()">
+          <option value="">Educational Level</option>
+          <option value="Elementary">Elementary</option>
+          <option value="Junior High School">Junior High School</option>
+          <option value="Senior High School">Senior High School</option>
+          <option value="College">College</option>
+        </select>
+        <select id="year-filter" onchange="renderInventory()">
+          <option value="">School Year</option>
+        </select>
+        <select id="stock-filter" onchange="renderInventory()">
+          <option value="">All Stock Levels</option>
+          <option value="in">In Stock</option>
+          <option value="out">Out of Stock</option>
+        </select>
+        <select id="category-filter" onchange="renderInventory()">
+          <option value="">All Categories</option>
+          <option value="Consumable">Consumable</option>
+          <option value="Non-Consumable">Non-Consumable</option>
+        </select>
+      </div>
+
+      <table class="inventory-table" id="inventory-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Educational Level</th>
+            <th>School Year</th>
+            <th>Item Type</th>
+            <th>Quantity</th>
+            <th>Model</th>
+            <th>Serial Number</th>
+            <th>Additional Unit</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="form-popup" id="itemForm">
+    <h3>Add / Edit Item</h3>
+    <input type="text" id="item-name" placeholder="Item Name">
+    <select id="item-department">
+      <option value="">Select Department</option>
+      <option value="College of Health Sciences">College of Health Sciences</option>
+      <option value="College of Criminology">College of Criminology</option>
+      <option value="College of Business and Management">College of Business and Management</option>
+      <option value="College of Liberal Arts, Sciences and Education">College of Liberal Arts, Sciences and Education</option>
+      <option value="College of Radiologic Technology">College of Radiologic Technology</option>
+      <option value="College of Medical Technology">College of Medical Technology</option>
+    </select>
+    <select id="item-educ">
+      <option value="">Educational Level</option>
+      <option value="Elementary">Elementary</option>
+      <option value="Junior High School">Junior High School</option>
+      <option value="Senior High School">Senior High School</option>
+      <option value="College">College</option>
+    </select>
+    <select id="item-year"></select>
+    <select id="item-type">
+      <option value="">Select Item Type</option>
+      <option value="Consumable">Consumable</option>
+      <option value="Non-Consumable">Non-Consumable</option>
+    </select>
+    <input type="text" id="item-qty" placeholder="Quantity">
+    <input type="text" id="item-model" placeholder="Model">
+    <input type="text" id="item-serial" placeholder="Serial Number">
+    <input type="text" id="item-unit" placeholder="Additional Unit">
+    <select id="item-status">
+      <option value="in">In Stock</option>
+      <option value="out">Out of Stock</option>
+    </select>
+    <button class="save-btn" onclick="saveItem()">Save</button>
+    <button class="cancel-btn" onclick="closeForm()">Cancel</button>
+  </div>
+
+  <script>
+    let inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+    let editIndex = -1;
+
+    function populateYears() {
+      const yearSelects = [document.getElementById('year-filter'), document.getElementById('item-year')];
+      const startYear = 2009;
+      const currentYear = new Date().getFullYear();
+      yearSelects.forEach(select => {
+        select.innerHTML = '<option value="">School Year</option>';
+        for (let y = startYear; y <= currentYear; y++) {
+          let range = `${y}-${y+1}`;
+          let option = document.createElement('option');
+          option.value = range;
+          option.textContent = range;
+          select.appendChild(option);
+        }
+      });
+    }
+
+    function renderInventory() {
+      const tbody = document.querySelector('#inventory-table tbody');
+      const search = document.getElementById('search').value.toLowerCase();
+      const department = document.getElementById('department-filter').value;
+      const educ = document.getElementById('educ-filter').value;
+      const year = document.getElementById('year-filter').value;
+      const stock = document.getElementById('stock-filter').value;
+      const category = document.getElementById('category-filter').value;
+
+      tbody.innerHTML = '';
+      inventory.forEach((item, idx) => {
+        if ((search && !item.name.toLowerCase().includes(search)) ||
+            (department && item.department !== department) ||
+            (educ && item.educLevel !== educ) ||
+            (year && item.year !== year) ||
+            (stock && item.status !== stock) ||
+            (category && item.type !== category)) return;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.name}</td>
+          <td>${item.department}</td>
+          <td>${item.educLevel}</td>
+          <td>${item.year}</td>
+          <td>${item.type}</td>
+          <td>${item.qty}</td>
+          <td>${item.model}</td>
+          <td>${item.serial}</td>
+          <td>${item.unit}</td>
+          <td><span class="status ${item.status==='in'?'in-stock':'out-stock'}">${item.status==='in'?'In Stock':'Out of Stock'}</span></td>
+          <td>
+            <button class="action-btn edit" onclick="editItem(${idx})">&#9998;</button>
+            <button class="action-btn delete" onclick="deleteItem(${idx})">&#128465;</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function showForm() { document.getElementById('itemForm').style.display='block'; }
+    function closeForm() { document.getElementById('itemForm').style.display='none'; clearForm(); }
+
+    function clearForm() {
+      document.getElementById('item-name').value='';
+      document.getElementById('item-department').value='';
+      document.getElementById('item-educ').value='';
+      document.getElementById('item-year').value='';
+      document.getElementById('item-type').value='';
+      document.getElementById('item-qty').value='';
+      document.getElementById('item-model').value='';
+      document.getElementById('item-serial').value='';
+      document.getElementById('item-unit').value='';
+      document.getElementById('item-status').value='in';
+      editIndex=-1;
+    }
+
+    function saveItem() {
+      const item = {
+        name: document.getElementById('item-name').value,
+        department: document.getElementById('item-department').value,
+        educLevel: document.getElementById('item-educ').value,
+        year: document.getElementById('item-year').value,
+        type: document.getElementById('item-type').value,
+        qty: document.getElementById('item-qty').value,
+        model: document.getElementById('item-model').value,
+        serial: document.getElementById('item-serial').value,
+        unit: document.getElementById('item-unit').value,
+        status: document.getElementById('item-status').value
+      };
+      if(editIndex > -1) {
+        inventory[editIndex] = item;
+      } else {
+        inventory.push(item);
+      }
+      localStorage.setItem('inventory', JSON.stringify(inventory));
+      renderInventory();
+      closeForm();
+    }
+
+    function editItem(idx) {
+      editIndex = idx;
+      const item = inventory[idx];
+      document.getElementById('item-name').value=item.name;
+      document.getElementById('item-department').value=item.department;
+      document.getElementById('item-educ').value=item.educLevel;
+      document.getElementById('item-year').value=item.year;
+      document.getElementById('item-type').value=item.type;
+      document.getElementById('item-qty').value=item.qty;
+      document.getElementById('item-model').value=item.model;
+      document.getElementById('item-serial').value=item.serial;
+      document.getElementById('item-unit').value=item.unit;
+      document.getElementById('item-status').value=item.status;
+      showForm();
+    }
+
+    function deleteItem(idx) {
+      if(confirm('Are you sure you want to delete this item?')){
+        inventory.splice(idx,1);
+        localStorage.setItem('inventory', JSON.stringify(inventory));
+        renderInventory();
+      }
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('hidden');
+      document.getElementById('main').classList.toggle('expanded');
+    }
+
+    populateYears();
+    renderInventory();
+  </script>
+</body>
+</html>

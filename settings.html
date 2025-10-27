@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - CEFI Inventory System</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap">
+  <style>
+    body { font-family: 'Roboto', Arial, sans-serif; background: #f4f6fb; margin: 0; color: #2d3e50; }
+    .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 220px; background: #fff; border-right: 1px solid #e0e0e0; padding-top: 16px; height: 100vh; transition: transform 0.3s ease; }
+    .sidebar.hidden { transform: translateX(-100%); }
+    .sidebar .logo { display: flex; align-items: center; gap: 12px; padding: 0 24px 24px 24px; }
+    .sidebar .logo img { width: 40px; height: 40px; }
+    .sidebar .logo span { font-weight:700; font-size:1.1rem; color:#17643b; }
+    .sidebar nav { display: flex; flex-direction: column; gap: 8px; padding: 0 24px; }
+    .sidebar nav a { display: flex; align-items: center; gap: 10px; padding: 10px 0; color: #2d3e50; text-decoration: none; font-size: 1rem; border-radius: 4px; transition: background 0.2s; }
+    .sidebar nav a.active, .sidebar nav a:hover { background: #e3f2fd; color: #1976d2; }
+    .main { margin-left: 220px; min-height: 100vh; transition: margin-left 0.3s ease; }
+    .main.expanded { margin-left: 0; }
+    .topbar { background: #004d00; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; height: 60px; }
+    .topbar .tabs { display: flex; gap: 20px; align-items: center; }
+    .topbar .tabs button { background: none; border: none; color: #fff; font-weight: 600; cursor: pointer; font-size: 1rem; transition: color 0.2s; }
+    .topbar .tabs button.active, .topbar .tabs button:hover { color: #ffd700; }
+    .topbar .user-info { display: flex; align-items: center; gap: 16px; }
+    .topbar .logout-btn { background: #fff; color: #004d00; border: none; padding: 8px 18px; border-radius: 4px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+    .topbar .logout-btn:hover { background: #e0e0e0; }
+    .content { padding: 32px; }
+
+    /* Toggle button (☰) */
+    .toggle-btn {
+      background: transparent;
+      color: #fff;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .toggle-btn:hover { opacity: 0.7; }
+
+    /* Request Settings Form */
+    .settings-form { background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 24px; max-width: 600px; margin: auto; }
+    .settings-form h3 { margin-top: 0; color: #17643b; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .setting-row label { font-weight: 600; }
+    .setting-row small { display: block; color: #666; font-size: 0.85rem; }
+    .settings-form input[type="number"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 20px; }
+    .save-btn { background: #17643b; color: #fff; border: none; padding: 10px 20px; border-radius: 4px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    .save-btn:hover { background: #1976d2; }
+
+    /* Toggle Switch */
+    .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+    .switch input { display: none; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+    input:checked + .slider { background-color: #17643b; }
+    input:checked + .slider:before { transform: translateX(26px); }
+  </style>
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="images/logoCEFI.jpg" alt="CEFI Logo">
+      <span>CEFI Inventory System</span>
+    </div>
+    <nav>
+      <a href="inventory.html">&#128203; Inventory</a>
+      <a href="dashboard.html">&#128200; Dashboard</a>
+      <a href="borrower.html">&#128221; Borrower Records</a>
+      <a href="reports.html">&#128202; Reports</a>
+      <a href="settings.html" class="active">&#9881; Settings</a>
+    </nav>
+  </div>
+
+  <div class="main" id="main">
+    <div class="topbar">
+      <div class="tabs">
+        <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+        <!-- Redirect to profile.html instead of inline tab -->
+        <button class="tab-btn" onclick="window.location.href='profile.html'">Profile</button>
+        <button class="tab-btn active" onclick="openTab(event, 'requests')">Requests</button>
+      </div>
+
+      <div class="user-info">
+        Welcome, Admin
+        <button class="logout-btn" onclick="window.location.href='login.html'">➜]</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Only Requests section is here -->
+      <div id="requests" class="tab-content active">
+        <form class="settings-form">
+          <h3>Request Settings</h3>
+
+          <div class="setting-row">
+            <div>
+              <label>Require Approval</label>
+              <small>Require admin approval before items can be borrowed</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div style="flex:1;">
+              <label>Maximum Borrowing Period (Days)</label>
+              <input type="number" placeholder="Enter number of days">
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <label>Allow Multiple Borrow Requests</label>
+              <small>Enable users to request multiple items in one transaction</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <button type="submit" class="save-btn">SAVE</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openTab(evt, tabId) {
+      const contents = document.querySelectorAll(".tab-content");
+      contents.forEach(c => c.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+
+      const buttons = document.querySelectorAll(".tab-btn");
+      buttons.forEach(b => b.classList.remove("active"));
+      evt.currentTarget.classList.add("active");
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('hidden');
+      document.getElementById('main').classList.toggle('expanded');
+    }
+  </script>
+</body>
+</html>
